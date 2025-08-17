@@ -1,0 +1,11 @@
+{
+    "name": "moreeh/backend-project",
+    "description": "My simple PHP backend project",
+    "type": "project",
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/"
+        }
+    },
+    "require": {}
+}
