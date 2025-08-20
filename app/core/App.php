@@ -1,44 +1,63 @@
 <?php
+
 namespace App\Core;
+
 use PDO;
 use PDOException;
+
 final class App
 {
-private static ?PDO $pdo = null;
-private static array $config = [];
-public static function init(): void
-{
-// Load .env
-self::$config = self::loadEnv();
-// Start session
-if (session_status() === PHP_SESSION_NONE) {
-session_start();
-}
-// TODO: Initialize DB connection into self::$pdo
-}
-public static function db(): PDO
-{
-// TODO: return the PDO connection (self::$pdo)
-}
+        private static ?PDO $pdo = null;
+    
+    private static function loadEnv(): array{
 
-private static function loadEnv(): array
-{
-$envPath = __DIR__ . '/../../.env';
-$vars = [];
-if (file_exists($envPath)) {
-$lines = file($envPath, FILE_IGNORE_NEW_LINES |
-FILE_SKIP_EMPTY_LINES);
-foreach ($lines as $line) {
-[$key, $value] = explode("=", $line, 2);
+        $envPath = __DIR__ . '/../../.env';
+        $vars = [];
+        if (file_exists($envPath)) {
+        $lines = file($envPath, FILE_IGNORE_NEW_LINES |
+        FILE_SKIP_EMPTY_LINES);
+        foreach ($lines as $line) {
+        [$key, $value] = explode("=", $line, 2);
 
-$vars[trim($key)] = trim($value);
+        $vars[trim($key)] = trim($value);
 
 }
 }
-return $vars;
+        return $vars;
 }
-public static function env(string $key, $default = null)
-{
-return self::$config[$key] ?? $default;
-}
+    public static function env(string $key, $default = null)
+    {
+    return self::$config[$key] ?? $default;
+    }
+
+
+    public static function init(): void
+    {
+        if (self::$pdo === null) {
+            try {
+            
+                
+                self::$pdo = new PDO(
+                    'mysql:host=localhost;dbname=employee_mgmt;charset=utf8',
+                    'root',
+                    '',
+                    [
+                        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                    ]
+                );
+            } catch (PDOException $e) {
+                die("Database connection failed: " . $e->getMessage());
+            }
+        }
+    }
+
+    public static function db(): PDO
+    {
+        if (self::$pdo === null) {
+            self::init();
+        }
+
+        return self::$pdo;
+    }
 }
